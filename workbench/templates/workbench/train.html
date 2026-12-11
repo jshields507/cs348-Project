@@ -1,0 +1,15 @@
+{% extends "workbench/form.html" %}
+{% block extra %}
+<script>
+  // Changing the model reloads the page with ?model_type=<id> so the server
+  // rebuilds the hyperparameter fields from that model's HyperparameterDef rows.
+  document.getElementById("id_model_type").addEventListener("change", function () {
+    var params = new URLSearchParams();
+    ["model_type", "dataset", "name", "test_split", "random_seed", "notes"].forEach(function (n) {
+      var el = document.getElementById("id_" + n);
+      if (el && el.value) params.set(n, el.value);
+    });
+    window.location.search = params.toString();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "workbench/base.html" %}
+{% block content %}
+<h1>Run history</h1>
+<form method="get" class="panel">
+  {{ form.non_field_errors }}
+  <div class="grid">
+    {% for f in form %}<div class="field">
+      <label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endfor %}
+  </div>
+  <div class="row"><button type="submit">Apply filters</button>
+    <a class="btn secondary" href="{% url 'workbench:run_list' %}">Reset</a></div>
+</form>
+
+<p><strong>{{ stats.count }}</strong> run{{ stats.count|pluralize }}
+  {% if metric and stats.avg is not None %}
+    &middot; average test {{ metric }} <strong>{{ stats.avg|floatformat:4 }}</strong>
+    &middot; best <strong>{{ stats.best|floatformat:4 }}</strong>
+  {% endif %}</p>
+
+{% if runs %}
+<div class="table-wrap"><table>
+  <tr><th>Run</th><th>Dataset</th><th>Model</th><th>Status</th>
+      <th class="num">Test {{ metric|default:"metric" }}</th><th>Trained</th><th></th></tr>
+  {% for r in runs %}
+  <tr>
+    <td><a href="{% url 'workbench:run_detail' r.pk %}">{{ r.name }}</a></td>
+    <td>{{ r.dataset.name }}</td><td>{{ r.model_type.name }}</td>
+    <td><span class="badge {{ r.status }}">{{ r.get_status_display }}</span></td>
+    <td class="num">{% if r.metric_value is not None %}{{ r.metric_value|floatformat:4 }}{% else %}&ndash;{% endif %}</td>
+    <td>{{ r.trained_at|date:"Y-m-d H:i"|default:"–" }}</td>
+    <td class="row"><a class="btn small secondary" href="{% url 'workbench:run_edit' r.pk %}">Edit</a>
+        <a class="btn small danger" href="{% url 'workbench:run_delete' r.pk %}">Delete</a></td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="muted">No runs match these filters.</p>{% endif %}
+{% endblock %}

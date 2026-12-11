@@ -1,0 +1,10 @@
+{% extends "workbench/base.html" %}
+{% block content %}
+<h1>Delete {{ kind }}?</h1>
+<form method="post" class="panel">
+  {% csrf_token %}
+  <p>Delete <strong>{{ object.name }}</strong>? {{ extra }}</p>
+  <div class="row"><button type="submit" class="danger">Delete</button>
+    <a class="btn secondary" href="{% url cancel_url %}">Cancel</a></div>
+</form>
+{% endblock %}

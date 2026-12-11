@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ML Workbench{% endblock %}</title>
+  <style>
+    :root {
+      --ink: #14202b; --muted: #5d6b7a; --line: #d5dbe3; --bg: #eef1f5; --panel: #ffffff;
+      --accent: #0d6b6b; --accent-ink: #ffffff; --danger: #b3372f; --ok: #1d7a46;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink: #e6ebf1; --muted: #9aa8b6; --line: #2c3a48; --bg: #0f171f; --panel: #17222d;
+              --accent: #3fb6b0; --accent-ink: #08201f; --danger: #ef7d73; --ok: #5ccb8a; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+           color: var(--ink); background: var(--bg); display: flex; min-height: 100vh; }
+    nav { width: 210px; flex: none; padding: 1.5rem 1rem; border-right: 1px solid var(--line);
+          background: var(--panel); }
+    nav .brand { font-weight: 700; font-size: 1.1rem; letter-spacing: -0.01em; margin-bottom: 1.5rem; display: block;
+                 color: var(--ink); text-decoration: none; }
+    nav a.link { display: block; padding: .45rem .6rem; border-radius: 6px; color: var(--ink); text-decoration: none; }
+    nav a.link:hover { background: var(--bg); }
+    main { flex: 1; padding: 2rem 2.5rem; max-width: 1000px; min-width: 0; }
+    h1 { font-size: 1.6rem; margin: 0 0 1.25rem; letter-spacing: -0.015em; }
+    h2 { font-size: 1.1rem; margin: 1.75rem 0 .6rem; }
+    a { color: var(--accent); }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+    th, td { text-align: left; padding: .55rem .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-weight: 600; color: var(--muted); font-size: .85rem; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .table-wrap { overflow-x: auto; }
+    .btn, button { display: inline-block; font: inherit; padding: .45rem .9rem; border-radius: 6px; cursor: pointer;
+                   border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); text-decoration: none; }
+    .btn.secondary { background: transparent; color: var(--accent); }
+    .btn.danger, button.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn.small { padding: .2rem .55rem; font-size: .85rem; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+    .messages { list-style: none; padding: 0; margin: 0 0 1rem; }
+    .messages li { padding: .6rem .9rem; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); margin-bottom: .4rem; }
+    .messages .success { border-left: 4px solid var(--ok); }
+    .messages .error { border-left: 4px solid var(--danger); }
+    .messages .warning { border-left: 4px solid #c79200; }
+    .field { margin-bottom: .9rem; }
+    .field label { display: block; font-weight: 600; margin-bottom: .2rem; }
+    .field input[type=text], .field input[type=number], .field input[type=date], .field input[type=file],
+    .field select, .field textarea { width: 100%; max-width: 28rem; padding: .4rem .5rem; font: inherit;
+      color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+    .help { color: var(--muted); font-size: .85rem; }
+    .errorlist { color: var(--danger); list-style: none; padding: 0; margin: .2rem 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .9rem 1.25rem; }
+    .stat { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .muted { color: var(--muted); }
+    .badge { font-size: .8rem; padding: .1rem .5rem; border-radius: 99px; border: 1px solid var(--line); }
+    .badge.completed { color: var(--ok); border-color: var(--ok); }
+    .badge.failed { color: var(--danger); border-color: var(--danger); }
+    @media (max-width: 760px) { body { flex-direction: column; } nav { width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 1.25rem; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="{% url 'workbench:index' %}">ML Workbench</a>
+    <a class="link" href="{% url 'workbench:dataset_list' %}">Datasets</a>
+    <a class="link" href="{% url 'workbench:train' %}">Train</a>
+    <a class="link" href="{% url 'workbench:run_list' %}">Run history</a>
+  </nav>
+  <main>
+    {% if messages %}
+      <ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

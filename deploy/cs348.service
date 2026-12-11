@@ -1,0 +1,14 @@
+[Unit]
+Description=CS348 ML Workbench (gunicorn)
+After=network.target
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/cs348
+EnvironmentFile=/etc/cs348.env
+ExecStart=/opt/cs348/venv/bin/gunicorn mysite.wsgi:application --bind 127.0.0.1:8000 --workers 2 --timeout 180
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

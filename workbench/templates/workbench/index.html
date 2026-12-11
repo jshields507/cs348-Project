@@ -1,0 +1,23 @@
+{% extends "workbench/base.html" %}
+{% block content %}
+<h1>ML Workbench</h1>
+<div class="grid panel">
+  <div><div class="stat">{{ dataset_count }}</div><div class="muted">datasets</div></div>
+  <div><div class="stat">{{ run_count }}</div><div class="muted">training runs</div></div>
+  <div><div class="stat">{{ model_count }}</div><div class="muted">model types</div></div>
+</div>
+<div class="row" style="margin-bottom:1.5rem">
+  <a class="btn" href="{% url 'workbench:dataset_create' %}">Upload a dataset</a>
+  <a class="btn secondary" href="{% url 'workbench:train' %}">Train a model</a>
+</div>
+<h2>Latest runs</h2>
+{% if recent_runs %}
+<div class="table-wrap"><table>
+  <tr><th>Run</th><th>Dataset</th><th>Model</th><th>Status</th></tr>
+  {% for r in recent_runs %}
+  <tr><td><a href="{% url 'workbench:run_detail' r.pk %}">{{ r.name }}</a></td><td>{{ r.dataset.name }}</td>
+      <td>{{ r.model_type.name }}</td><td><span class="badge {{ r.status }}">{{ r.get_status_display }}</span></td></tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="muted">No runs yet. Upload a dataset, then train a model on it.</p>{% endif %}
+{% endblock %}

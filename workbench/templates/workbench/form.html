@@ -1,0 +1,18 @@
+{% extends "workbench/base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %} class="panel">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% if form.main_fields %}{% for f in form.main_fields %}{% include "workbench/_field.html" %}{% endfor %}
+  {% else %}{% for f in form %}{% include "workbench/_field.html" %}{% endfor %}{% endif %}
+  {% if form.hp_fields %}
+    <h2>Hyperparameters</h2>
+    <p class="help">These fields are generated from the HyperparameterDef rows of the selected model.</p>
+    {% for f in form.hp_fields %}{% include "workbench/_field.html" %}{% endfor %}
+  {% endif %}
+  <div class="row"><button type="submit">Save</button>
+    <a class="btn secondary" href="javascript:history.back()">Cancel</a></div>
+</form>
+{% block extra %}{% endblock %}
+{% endblock %}

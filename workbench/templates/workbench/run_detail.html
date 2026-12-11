@@ -1,0 +1,44 @@
+{% extends "workbench/base.html" %}
+{% block content %}
+<h1>{{ run.name }} <span class="badge {{ run.status }}">{{ run.get_status_display }}</span></h1>
+<div class="row" style="margin-bottom:1rem">
+  <a class="btn secondary" href="{% url 'workbench:run_edit' run.pk %}">Edit</a>
+  <a class="btn danger" href="{% url 'workbench:run_delete' run.pk %}">Delete</a>
+  <a class="btn secondary" href="{% url 'workbench:run_list' %}">Back to history</a>
+</div>
+<div class="panel">
+  <div class="grid">
+    <div><div class="muted">Model</div>{{ run.model_type.name }}</div>
+    <div><div class="muted">Dataset</div>{{ run.dataset.name }} ({{ run.dataset.get_task_type_display }})</div>
+    <div><div class="muted">Test split / seed</div>{{ run.test_split }} / {{ run.random_seed }}</div>
+    <div><div class="muted">Trained</div>{{ run.trained_at|date:"Y-m-d H:i"|default:"–" }}</div>
+  </div>
+  {% if run.notes %}<p>{{ run.notes|linebreaksbr }}</p>{% endif %}
+  {% if run.error_message %}<p class="errorlist">{{ run.error_message }}</p>{% endif %}
+</div>
+
+<h2>Metrics</h2>
+{% if metric_rows %}
+<table>
+  <tr><th>Metric</th><th class="num">Train</th><th class="num">Test</th></tr>
+  {% for m in metric_rows %}
+  <tr><td>{{ m.name }}</td><td class="num">{{ m.train|floatformat:4 }}</td><td class="num">{{ m.test|floatformat:4 }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">No metrics recorded.</p>{% endif %}
+
+<h2>Hyperparameters</h2>
+{% if run.hyperparameters %}
+<table>{% for k, v in run.hyperparameters.items %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">Library defaults.</p>{% endif %}
+
+{% if plots %}
+<h2>Plots</h2>
+{% for key, label in plots %}
+<figure class="panel" style="margin:0 0 1.25rem">
+  <figcaption style="font-weight:600;margin-bottom:.6rem">{{ label }}</figcaption>
+  <div class="table-wrap"><img loading="lazy" src="{% url 'workbench:run_plot' run.pk key %}" alt="{{ label }}" style="max-width:100%;background:#fff;border-radius:6px"></div>
+</figure>
+{% endfor %}
+{% endif %}
+{% endblock %}

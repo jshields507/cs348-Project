@@ -1,0 +1,19 @@
+{% extends "workbench/base.html" %}
+{% block content %}
+<h1>Datasets</h1>
+<p><a class="btn" href="{% url 'workbench:dataset_create' %}">Upload dataset</a></p>
+{% if datasets %}
+<div class="table-wrap"><table>
+  <tr><th>Name</th><th>Task</th><th>Target</th><th class="num">Rows</th><th class="num">Features</th><th class="num">Runs</th><th></th></tr>
+  {% for d in datasets %}
+  <tr>
+    <td>{{ d.name }}<div class="help">{{ d.description|truncatechars:70 }}</div></td>
+    <td>{{ d.get_task_type_display }}</td><td>{{ d.target_column }}</td>
+    <td class="num">{{ d.num_rows }}</td><td class="num">{{ d.num_features }}</td><td class="num">{{ d.run_count }}</td>
+    <td class="row"><a class="btn small secondary" href="{% url 'workbench:dataset_edit' d.pk %}">Edit</a>
+        <a class="btn small danger" href="{% url 'workbench:dataset_delete' d.pk %}">Delete</a></td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="muted">No datasets yet. Upload a CSV to get started.</p>{% endif %}
+{% endblock %}
