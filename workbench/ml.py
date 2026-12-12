@@ -43,6 +43,7 @@ def ingest_dataset(dataset):
     dataset.target_column = str(df.columns[-1])  # default, editable later
     dataset.num_features = df.shape[1] - 1
     dataset.save()
+    # Inserts all into the dataset in one query
     DatasetColumn.objects.bulk_create(
         DatasetColumn(
             dataset=dataset, name=str(name), dtype=str(dtype),
@@ -169,6 +170,7 @@ def train_run(run):
 
     with transaction.atomic():  # old metrics are replaced by the new ones, or not at all
         run.metrics.all().delete()
+        # Creates all metrics in one SQL query
         Metric.objects.bulk_create(
             Metric(training_run=run, name=name, value=float(value), split=split)
             for split, values in scores.items()

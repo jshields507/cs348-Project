@@ -25,6 +25,7 @@ def index(request):
 
 
 def dataset_list(request):
+    # No need for transaction on reading dataset list
     datasets = Dataset.objects.annotate(run_count=Count("runs"))
     return render(request, "workbench/dataset_list.html", {"datasets": datasets})
 
@@ -35,8 +36,9 @@ def dataset_create(request):
     if request.method == "POST" and form.is_valid():
         dataset = None
         try:
+            # Transaction for creating dataset, avoid key issues
             with transaction.atomic():
-                dataset = form.save()
+                dataset = form.save() # ORM Write!
                 ml.ingest_dataset(dataset)
         except Exception as exc:
             if dataset is not None:
@@ -53,6 +55,7 @@ def dataset_edit(request, pk):
     dataset = get_object_or_404(Dataset, pk=pk)
     form = DatasetEditForm(request.POST or None, instance=dataset)
     if request.method == "POST" and form.is_valid():
+        # Transaction to avoid dataset from having data from two separate updates
         with transaction.atomic():
             dataset = form.save(commit=False)
             dataset.num_features = dataset.columns.count() - 1
@@ -70,10 +73,12 @@ def dataset_delete(request, pk):
     """Delete a Dataset. Its columns, runs and metrics are deleted by cascade."""
     dataset = get_object_or_404(Dataset, pk=pk)
     if request.method == "POST":
-        for run in dataset.runs.all():
-            ml.remove_model_file(run)
-        dataset.file.delete(save=False)
-        dataset.delete()
+        # Transaction to ensure entire deletion
+        with transaction.atomic():
+            for run in dataset.runs.all():
+                ml.remove_model_file(run)
+            dataset.file.delete(save=False)
+            dataset.delete()
         messages.success(request, "Dataset deleted.")
         return redirect("workbench:dataset_list")
     return render(
@@ -105,6 +110,7 @@ def train(request):
                 test_split=cd["test_split"], random_seed=cd["random_seed"],
                 notes=cd["notes"], hyperparameters=form.cleaned_hyperparameters(),
             )
+            # Transaction done in train_run
             if ml.train_run(run):
                 messages.success(request, "Training finished.")
             else:
@@ -161,13 +167,12 @@ def run_list(request):
                 in_range = in_range.filter(value__lte=hi)
             runs = runs.filter(pk__in=in_range.values("training_run"))
 
-    # One transaction so the rows and the statistics come from the same snapshot.
-    with transaction.atomic():
-        rows = list(runs.order_by("-created_at"))
-        if metric:
-            stats = runs.aggregate(count=Count("pk"), avg=Avg("metric_value"), best=Max("metric_value"))
-        else:
-            stats = runs.aggregate(count=Count("pk"))
+    # No transaction for read-only. Stats MIGHT be different than training runs
+    rows = list(runs.order_by("-created_at"))
+    if metric:
+        stats = runs.aggregate(count=Count("pk"), avg=Avg("metric_value"), best=Max("metric_value"))
+    else:
+        stats = runs.aggregate(count=Count("pk"))
 
     return render(
         request, "workbench/run_list.html",
@@ -232,8 +237,10 @@ def run_delete(request, pk):
     """Delete a TrainingRun. Its metrics are deleted by cascade."""
     run = get_object_or_404(TrainingRun, pk=pk)
     if request.method == "POST":
-        ml.remove_model_file(run)
-        run.delete()
+        # Transaction to ensure model and run deleted
+        with transaction.atomic():
+            ml.remove_model_file(run)
+            run.delete()
         messages.success(request, "Run deleted.")
         return redirect("workbench:run_list")
     return render(
